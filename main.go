@@ -68,12 +68,13 @@ func (c *cli) Run(ctx context.Context, client *sdk.Client) error {
 		}
 	}
 
+	dir := installDir()
 	version, err := terraform.Install(ctx, terraform.Options{
 		BaseURL:    terraform.DefaultBaseURL,
 		Version:    spec,
 		OS:         osName,
 		Arch:       arch,
-		InstallDir: installDir(),
+		InstallDir: dir,
 		PinnedSums: pinned,
 	})
 	if err != nil {
@@ -84,7 +85,7 @@ func (c *cli) Run(ctx context.Context, client *sdk.Client) error {
 	if c.Cache {
 		c.cachePlugins(ctx, client, osName+"-"+arch)
 	}
-	return nil
+	return setOutputs(ctx, client, installResult{Version: version, Path: dir})
 }
 
 // cachePlugins points Terraform at a plugin cache, restores it, and saves it at
@@ -132,7 +133,7 @@ func run(ctx context.Context, client *sdk.Client) error {
 		kong.Name("setup-terraform"),
 		kong.Description("Install the Terraform CLI and put it on PATH for later steps. Use this function instead of the circleci/terraform orb's install command."),
 		kong.UsageOnError(),
-		functionyaml.Embed(),
+		functionyaml.Embed(outputs...),
 	)
 	kCtx.BindTo(ctx, (*context.Context)(nil))
 	kCtx.Bind(client)
