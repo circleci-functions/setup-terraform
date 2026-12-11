@@ -188,6 +188,34 @@ setup-terraform only installs the CLI. Run `init`, `plan`, `apply` and the rest 
 
 Set `TF_IN_AUTOMATION=1` on the job to drop the hints Terraform prints for interactive use.
 
+## Outputs
+
+setup-terraform sets two outputs once Terraform is installed:
+
+| Output | Type | Holds |
+|--------|------|-------|
+| `version` | string | The exact version installed, such as `1.9.8`, not the spec asked for (`latest`, `1.9`) |
+| `path` | string | The directory holding the installed `terraform` binary |
+
+Give the step an `id` and read an output in a later step with `${{ steps.<id>.outputs.<name> }}`.
+The resolved version is useful in a cache key, since `latest` or `1.9` doesn't say what got
+installed:
+
+```yaml
+- setup-terraform:
+    id: terraform
+    with:
+      version: "1.9"
+- restore_cache:
+    keys:
+      - tf-modules-${{ steps.terraform.outputs.version }}-{{ checksum ".terraform.lock.hcl" }}
+      - tf-modules-${{ steps.terraform.outputs.version }}-
+- run: terraform init -input=false
+- save_cache:
+    key: tf-modules-${{ steps.terraform.outputs.version }}-{{ checksum ".terraform.lock.hcl" }}
+    paths: [.terraform]
+```
+
 ## Flags
 
 | Flag | Default | Description |
