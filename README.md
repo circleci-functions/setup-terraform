@@ -11,7 +11,7 @@ Use this function instead of the `install` command of the `circleci/terraform` o
 version: 2.1
 
 functions:
-  setup-terraform: github.com/circleci-functions/setup-terraform@v0.2.0
+  setup-terraform: github.com/circleci-functions/setup-terraform@v0.5.0
 
 jobs:
   plan:
